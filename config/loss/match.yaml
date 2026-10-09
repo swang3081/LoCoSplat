@@ -1,0 +1,13 @@
+match:
+  weight: 0.01
+  # scale-0 settings of the encoder's MultiViewUniMatch (128 inverse-depth
+  # hypotheses, 1/4-resolution features, swin attn split 2)
+  num_depth_candidates: 128
+  local_mv_match: 2
+  feature_channels: 128
+  num_transformer_layers: 6
+  lowest_feature_resolution: 4
+  attn_splits: 2
+  # same GMFlow checkpoint that initializes the encoder's matcher
+  pretrained_weights: pretrained/pretrained_weights/gmflow-scale1-things-e9887eda.pth
+  grad_checkpointing: true
