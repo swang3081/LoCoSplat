@@ -10,9 +10,12 @@
   <sub>* Equal contribution</sub>
 </p>
 
+<p align="center"><strong>ICLR 2027</strong></p>
+
 <p align="center">
   <a href="https://arxiv.org/abs/2610.04351"><strong>Paper</strong></a> &nbsp;·&nbsp;
-  <a href="https://huggingface.co/swang3081/LoCoSplat"><strong>Models</strong></a>
+  <a href="https://huggingface.co/swang3081/LoCoSplat"><strong>Models</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/swang3081/LoCoSplat/releases/tag/v1.0.0"><strong>Release</strong></a>
 </p>
 
 <p align="center">
@@ -41,15 +44,16 @@ Feed-forward 3D Gaussian Splatting (3DGS) increasingly aggregates multi-view evi
 
 Built on this locality, LoCoSplat splats a 16-d linear projection of the point features into a fine and a coarse grid and reads both back at each anchor with a **0.14M-parameter pointwise MLP**; with no learned 3D network and no dynamic sparse computation, its whole encoder runs as one fp16 CUDA graph.
 
-On RealEstate10K, LoCoSplat outperforms every prior feed-forward method on PSNR, SSIM and LPIPS at 6, 12 and 24 input views, with a margin that widens as views densify (+3.3 PSNR over VolSplat at 24 views) and grows further under zero-shot transfer to ACID and fine-tuning on ScanNet.
+On RealEstate10K, LoCoSplat outperforms every prior feed-forward method on SSIM and LPIPS at 6, 12 and 24 input views and on PSNR at 6 and 12 views. It leads VolSplat, the prior voxel-aligned state of the art, at every view count (+0.6 PSNR at 6 and 12 views; +3.3 at 24, or +0.17 once VolSplat is retrained with our plane-sweep setting, `D=64`), with a margin that grows under zero-shot transfer to ACID and fine-tuning on ScanNet.
 
-- **33 ms reconstruction** for a 6-view scene on one NVIDIA RTX PRO 6000 — 4.2× faster than VolSplat.
+- **33 ms reconstruction** for a 6-view scene on one NVIDIA RTX PRO 6000 — the fastest of nine feed-forward methods and 4.2× faster than VolSplat (3.7× at an equal plane-sweep setting).
 - **2.7× faster training** and **6.7× less inference memory** than VolSplat.
 
 See [Results](#results) for the full comparisons and measurement protocol.
 
 ## Updates
 
+- **2026-12:** LoCoSplat is accepted to **ICLR 2027**. README results follow the accepted version of the paper (TokenGS / QuerySplat baselines, VolSplat retrained with `D=64` at 24 views); checkpoints are also attached to the [v1.0.0 release](https://github.com/swang3081/LoCoSplat/releases/tag/v1.0.0). The VolSplat baseline encoder now honours `num_depth_candidates` (see [Baselines](#volsplat-baseline)).
 - **2026-10:** code, configs, evaluation indices and the RealEstate10K checkpoints (6 / 12 / 24 views) released.
 - **2026-10-03:** paper released on [arXiv](https://arxiv.org/abs/2610.04351).
 
@@ -85,15 +89,17 @@ All checkpoints are trained on RealEstate10K at 256 × 256 for 150k steps with 4
 
 | Input views | PSNR ↑ | SSIM ↑ | LPIPS ↓ | Checkpoint |
 | :--- | ---: | ---: | ---: | :--- |
-| 6  | 31.51 | 0.942 | 0.074 | [6-view model](https://huggingface.co/swang3081/LoCoSplat/resolve/main/locosplat_re10k_6v.ckpt) |
-| 12 | 31.47 | 0.942 | 0.073 | [12-view model](https://huggingface.co/swang3081/LoCoSplat/resolve/main/locosplat_re10k_12v.ckpt) |
-| 24 | 30.57 | 0.934 | 0.082 | [24-view model](https://huggingface.co/swang3081/LoCoSplat/resolve/main/locosplat_re10k_24v.ckpt) |
+| 6  | 31.51 | 0.942 | 0.074 | [Hugging Face](https://huggingface.co/swang3081/LoCoSplat/resolve/main/locosplat_re10k_6v.ckpt) · [GitHub](https://github.com/swang3081/LoCoSplat/releases/download/v1.0.0/locosplat_re10k_6v.ckpt) |
+| 12 | 31.47 | 0.942 | 0.073 | [Hugging Face](https://huggingface.co/swang3081/LoCoSplat/resolve/main/locosplat_re10k_12v.ckpt) · [GitHub](https://github.com/swang3081/LoCoSplat/releases/download/v1.0.0/locosplat_re10k_12v.ckpt) |
+| 24 | 30.57 | 0.934 | 0.082 | [Hugging Face](https://huggingface.co/swang3081/LoCoSplat/resolve/main/locosplat_re10k_24v.ckpt) · [GitHub](https://github.com/swang3081/LoCoSplat/releases/download/v1.0.0/locosplat_re10k_24v.ckpt) |
 
 Metrics use the official evaluation indices. Save the checkpoints to `./models` with their original filenames (`locosplat_re10k_{6,12,24}v.ckpt`), or download all three with the Hugging Face CLI:
 
 ```bash
 hf download swang3081/LoCoSplat --local-dir models
 ```
+
+The GitHub release assets are byte-identical to the Hugging Face files (same SHA-256).
 
 The 6-view checkpoint is also the model evaluated zero-shot on ACID and the initialisation of the ScanNet fine-tuning.
 
@@ -186,13 +192,33 @@ Fine-tune the RealEstate10K checkpoint for 150k steps under VolSplat's ScanNet p
 CUDA_VISIBLE_DEVICES=0,1,2,3 scripts/train_scannet.sh models/locosplat_re10k_6v.ckpt
 ```
 
+### VolSplat Baseline
+
+`encoder_volsplat.py` is the unchanged VolSplat encoder, trained through `+experiment=re10k`. "VolSplat (retrained)" in the tables uses its default 128 plane-sweep candidates; "VolSplat, D=64 (retrained)" changes only `model.encoder.num_depth_candidates=64`, the setting that cures its 24-view collapse:
+
+```bash
+CUDA_VISIBLE_DEVICES=0,1,2,3 python -m src.main +experiment=re10k \
+    model.encoder.monodepth_vit_type=vitb model.encoder.num_scales=2 \
+    model.encoder.upsample_factor=2 model.encoder.lowest_feature_resolution=4 \
+    model.encoder.num_depth_candidates=64 model.encoder.grad_checkpointing=true \
+    dataset.view_sampler.num_context_views=24 \
+    dataset.view_sampler.min_distance_between_context_views=23 \
+    dataset.view_sampler.initial_min_distance_between_context_views=23 \
+    data_loader.train.batch_size=1 trainer.max_steps=150000 \
+    checkpointing.pretrained_monodepth=pretrained/depth_anything_v2_vitb.pth \
+    checkpointing.pretrained_mvdepth=pretrained/gmflow-scale1-things-e9887eda.pth \
+    output_dir=outputs/volsplat_d64_re10k_24v wandb.name=volsplat_d64_re10k_24v
+```
+
+Earlier revisions of this repository did not forward `num_depth_candidates` to the VolSplat encoder's depth branch (it always ran 128); the default configs set 128, so existing `D=128` recipes and checkpoints are unaffected.
+
 ## Results
 
 ↑ Higher is better. ↓ Lower is better. OOM = out of memory.
 
 ### RealEstate10K
 
-RealEstate10K (VolSplat's official indices, 8 target views per scene). pixelSplat to GGN are VolSplat's retrainings; VolSplat (retrained) follows its own official protocol in this code base; AnySplat and WorldMirror are pose-free released checkpoints run with ground-truth cameras.
+RealEstate10K (VolSplat's official indices, 8 target views per scene). pixelSplat to GGN are VolSplat's retrainings; VolSplat (retrained) follows its own official protocol in this code base; AnySplat, WorldMirror and QuerySplat are pose-free released checkpoints run with ground-truth cameras; TokenGS is a posed released checkpoint (different training corpora and resolutions, no retraining).
 
 #### 6 Input Views
 
@@ -205,6 +231,8 @@ RealEstate10K (VolSplat's official indices, 8 target views per scene). pixelSpla
 | GGN | 26.68 | 0.879 | 0.133 |
 | AnySplat | 25.37 | 0.811 | 0.140 |
 | WorldMirror | 29.20 | 0.914 | 0.106 |
+| QuerySplat | 28.74 | 0.890 | 0.118 |
+| TokenGS | 30.52 | 0.926 | 0.122 |
 | VolSplat (reported) | 31.30 | 0.941 | 0.075 |
 | VolSplat (retrained) | 30.93 | 0.938 | 0.078 |
 | **LoCoSplat** | **31.51** | **0.942** | **0.074** |
@@ -221,6 +249,8 @@ RealEstate10K (VolSplat's official indices, 8 target views per scene). pixelSpla
 | GGN | 25.83 | 0.870 | 0.142 |
 | AnySplat | 25.55 | 0.815 | 0.136 |
 | WorldMirror | 29.56 | 0.921 | 0.101 |
+| QuerySplat | 29.60 | 0.909 | 0.114 |
+| TokenGS | 30.77 | 0.929 | 0.119 |
 | VolSplat (reported) | 29.40 | 0.928 | 0.085 |
 | VolSplat (retrained) | 30.86 | 0.939 | 0.077 |
 | **LoCoSplat** | **31.47** | **0.942** | **0.073** |
@@ -239,9 +269,14 @@ RealEstate10K (VolSplat's official indices, 8 target views per scene). pixelSpla
 | GGN | 23.86 | 0.840 | 0.171 |
 | AnySplat | 27.23 | 0.882 | 0.107 |
 | WorldMirror | 29.37 | 0.920 | 0.103 |
+| QuerySplat | 29.98 | 0.916 | 0.114 |
+| TokenGS | **30.72** | 0.929 | 0.121 |
 | VolSplat (reported) | 27.21 | 0.896 | 0.111 |
 | VolSplat (retrained) | 27.24 | 0.881 | 0.127 |
-| **LoCoSplat** | **30.57** | **0.934** | **0.082** |
+| VolSplat, D=64 (retrained) | 30.40 | 0.932 | 0.083 |
+| **LoCoSplat** | 30.57 | **0.934** | **0.082** |
+
+VolSplat's 24-view drop comes from its plane-sweep candidate count: retrained with our `D=64` it reaches 30.40, 0.17 PSNR below LoCoSplat (paired). TokenGS, whose 262K Gaussians do not grow with the views, is 0.15 higher in PSNR at 24 views but behind in SSIM and LPIPS.
 
 </details>
 
@@ -255,11 +290,13 @@ Measured on RTX PRO 6000 with the same timing protocol for all methods. Inferenc
 | :--- | ---: | ---: | ---: | ---: |
 | MVSplat | 29.13 | 93.8 | 10.7 | 3,528 |
 | DepthSplat | 30.52 | 81.2 | 12.3 | 7,204 |
+| QuerySplat | 28.74 | 652.4 | 1.5 | 9,777 |
+| TokenGS | 30.52 | 72.8 | 13.7 | 1,239 |
 | VolSplat (retrained, fp32) | 30.93 | 137.0 | 7.3 | 7,271 |
 | LoCoSplat (fp32) | **31.51** | 56.9 | 17.6 | 3,873 |
 | **LoCoSplat (deployed)** | **31.51** | **33.0** | **30.3** | **1,081** |
 
-Memory is peak inference memory; FPS is reconstruction throughput.
+Memory is peak inference memory; FPS is reconstruction throughput. QuerySplat and TokenGS are released checkpoints in plain fp32. With our `D=64`, VolSplat is only 4–8% faster, leaving LoCoSplat 3.7× (deployed) and 2.2× (fp32) faster at 6 views.
 
 #### Training and Model Size
 
@@ -281,6 +318,8 @@ RealEstate10K → ACID, 6 input views.
 | :--- | ---: | ---: | ---: |
 | MVSplat | 30.88 | 0.911 | 0.105 |
 | DepthSplat | 31.93 | 0.917 | 0.097 |
+| QuerySplat | 28.57 | 0.833 | 0.176 |
+| TokenGS | 31.03 | 0.900 | 0.189 |
 | VolSplat (reported) | 32.65 | **0.932** | 0.092 |
 | VolSplat (retrained) | 32.29 | 0.924 | 0.097 |
 | **LoCoSplat** | **33.16** | 0.931 | **0.091** |
@@ -322,11 +361,11 @@ JAXTYPING_DISABLE=1 python demo/run_custom_views.py \
 If you find LoCoSplat useful, please cite:
 
 ```bibtex
-@article{wang2026locosplat,
-  title   = {LoCoSplat: Real-Time Feed-Forward 3D Gaussian Splatting with Minimal 3D Reasoning},
-  author  = {Wang, Sinan and He, Jinjin and Sun, Yuchen and Chen, Duowen and Lu, Shenyifan and Zhu, Bo},
-  journal = {arXiv preprint arXiv:2610.04351},
-  year    = {2026}
+@inproceedings{wang2027locosplat,
+  title     = {LoCoSplat: Real-Time Feed-Forward 3D Gaussian Splatting with Minimal 3D Reasoning},
+  author    = {Wang, Sinan and He, Jinjin and Sun, Yuchen and Chen, Duowen and Lu, Shenyifan and Zhu, Bo},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2027}
 }
 ```
 

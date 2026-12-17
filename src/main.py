@@ -69,6 +69,14 @@ class UnfreezePretrainedCallback(Callback):
 
                 self.has_unfrozen = True
 
+    def on_train_start(self, trainer, pl_module):
+        # Resumed past unfreeze_step: unfreeze before the first resumed batch
+        # (on_train_batch_end alone would train that batch frozen). No-op for
+        # fresh runs (global_step == 0 at train start).
+        if trainer.global_step >= self.unfreeze_step:
+            self.on_train_batch_end(trainer, pl_module, None, None, 0)
+
+
 def _set_global_seed(seed):
     """Set global random seed for Python and NumPy"""
     random.seed(seed)

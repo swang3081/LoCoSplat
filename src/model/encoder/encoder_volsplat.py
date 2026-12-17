@@ -169,6 +169,11 @@ class EncoderVolSplat(Encoder[EncoderVolSplatCfg]):
             vit_type=cfg.monodepth_vit_type,
             unet_channels=cfg.depth_unet_channels,
             grid_sample_disable_cudnn=cfg.grid_sample_disable_cudnn,
+            # Previously not forwarded (MultiViewUniMatch then always used its
+            # default of 128). The default configs set 128, so every existing
+            # D=128 recipe and checkpoint builds the identical model; this is
+            # what makes the D=64 VolSplat baseline of the paper reproducible.
+            num_depth_candidates=cfg.num_depth_candidates,
         )
         self.depth_predictor.use_grad_ckpt = cfg.grad_checkpointing
 
