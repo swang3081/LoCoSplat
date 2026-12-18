@@ -5,7 +5,12 @@
 </p>
 
 <p align="center">
-  Sinan Wang<sup>*</sup> · Jinjin He<sup>*</sup> · Yuchen Sun · Duowen Chen · Shenyifan Lu · Bo Zhu<br>
+  <a href="https://sinanw.com/">Sinan Wang</a><sup>*</sup> ·
+  <a href="https://jinjinhe2001.github.io/">Jinjin He</a><sup>*</sup> ·
+  <a href="https://yuchen-sun-cg.github.io/">Yuchen Sun</a> ·
+  <a href="https://cdwj.github.io/">Duowen Chen</a> ·
+  <a href="https://orcid.org/0009-0000-2819-0254">Shenyifan Lu</a> ·
+  <a href="https://faculty.cc.gatech.edu/~bozhu/">Bo Zhu</a><br>
   Georgia Institute of Technology<br>
   <sub>* Equal contribution</sub>
 </p>
@@ -13,6 +18,7 @@
 <p align="center"><strong>ICLR 2027</strong></p>
 
 <p align="center">
+  <a href="https://sinanw.com/locosplat/"><strong>Project Page</strong></a> &nbsp;·&nbsp;
   <a href="https://arxiv.org/abs/2610.04351"><strong>Paper</strong></a> &nbsp;·&nbsp;
   <a href="https://huggingface.co/swang3081/LoCoSplat"><strong>Models</strong></a> &nbsp;·&nbsp;
   <a href="https://github.com/swang3081/LoCoSplat/releases/tag/v1.0.0"><strong>Release</strong></a>
