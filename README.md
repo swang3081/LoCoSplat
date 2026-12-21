@@ -367,11 +367,14 @@ JAXTYPING_DISABLE=1 python demo/run_custom_views.py \
 If you find LoCoSplat useful, please cite:
 
 ```bibtex
-@inproceedings{wang2027locosplat,
-  title     = {LoCoSplat: Real-Time Feed-Forward 3D Gaussian Splatting with Minimal 3D Reasoning},
-  author    = {Wang, Sinan and He, Jinjin and Sun, Yuchen and Chen, Duowen and Lu, Shenyifan and Zhu, Bo},
-  booktitle = {International Conference on Learning Representations (ICLR)},
-  year      = {2027}
+@misc{wang2026locosplatrealtimefeedforward3d,
+      title={LoCoSplat: Real-Time Feed-Forward 3D Gaussian Splatting with Minimal 3D Reasoning},
+      author={Sinan Wang and Jinjin He and Yuchen Sun and Duowen Chen and Shenyifan Lu and Bo Zhu},
+      year={2026},
+      eprint={2610.04351},
+      archivePrefix={arXiv},
+      primaryClass={cs.CV},
+      url={https://arxiv.org/abs/2610.04351},
 }
 ```
 
