@@ -10,7 +10,7 @@ einops>=0.8.0
 hydra-core>=1.3.2
 jaxtyping>=0.2.33
 lpips>=0.1.4
-matplotlib>=3.9.1
+matplotlib>=3.9.1,<3.11  # 3.11 removed matplotlib.cm.get_cmap
 moviepy==1.0.3
 numpy
 opencv-python>=4.11.0.86
