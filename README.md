@@ -276,7 +276,7 @@ RealEstate10K (VolSplat's official indices, 8 target views per scene). pixelSpla
 | TranSplat | 26.65 | 0.884 | 0.115 |
 | DepthSplat | 26.26 | 0.880 | 0.115 |
 | GGN | 23.86 | 0.840 | 0.171 |
-| AnySplat | 27.23 | 0.882 | 0.107 |
+| AnySplat | 27.23 | 0.882 | 0.108 |
 | WorldMirror | 29.37 | 0.920 | 0.103 |
 | QuerySplat | 29.98 | 0.916 | 0.114 |
 | TokenGS | **30.72** | 0.929 | 0.121 |
