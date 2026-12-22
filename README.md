@@ -227,7 +227,7 @@ Earlier revisions of this repository did not forward `num_depth_candidates` to t
 
 ### RealEstate10K
 
-RealEstate10K (VolSplat's official indices, 8 target views per scene). pixelSplat to GGN are VolSplat's retrainings; VolSplat (retrained) follows its own official protocol in this code base; AnySplat, WorldMirror and QuerySplat are pose-free released checkpoints run with ground-truth cameras; TokenGS is a posed released checkpoint (different training corpora and resolutions, no retraining).
+RealEstate10K (VolSplat's official indices, 8 target views per scene). pixelSplat to GGN are VolSplat's retrainings; VolSplat (retrained) follows its own official protocol in this code base; AnySplat, WorldMirror and QuerySplat are pose-free released checkpoints run on their official evaluation paths (AnySplat, QuerySplat: predicted target cameras; WorldMirror: ground-truth camera priors); TokenGS is a posed released checkpoint with ground-truth cameras (different training corpora and resolutions, no retraining).
 
 #### 6 Input Views
 
@@ -238,7 +238,7 @@ RealEstate10K (VolSplat's official indices, 8 target views per scene). pixelSpla
 | TranSplat | 29.62 | 0.928 | 0.084 |
 | DepthSplat | 30.52 | 0.931 | 0.079 |
 | GGN | 26.68 | 0.879 | 0.133 |
-| AnySplat | 25.37 | 0.811 | 0.140 |
+| AnySplat | 23.95 | 0.775 | 0.145 |
 | WorldMirror | 29.20 | 0.914 | 0.106 |
 | QuerySplat | 28.74 | 0.890 | 0.118 |
 | TokenGS | 30.52 | 0.926 | 0.122 |
@@ -256,7 +256,7 @@ RealEstate10K (VolSplat's official indices, 8 target views per scene). pixelSpla
 | TranSplat | 28.00 | 0.920 | 0.089 |
 | DepthSplat | 28.54 | 0.919 | 0.088 |
 | GGN | 25.83 | 0.870 | 0.142 |
-| AnySplat | 25.55 | 0.815 | 0.136 |
+| AnySplat | 25.95 | 0.844 | 0.118 |
 | WorldMirror | 29.56 | 0.921 | 0.101 |
 | QuerySplat | 29.60 | 0.909 | 0.114 |
 | TokenGS | 30.77 | 0.929 | 0.119 |
