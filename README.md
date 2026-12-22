@@ -91,15 +91,16 @@ cd MinkowskiEngine && python setup.py install && cd ..
 
 ## Model Zoo
 
-All checkpoints are trained on RealEstate10K at 256 × 256 for 150k steps with 4 GPUs × batch 1 (VolSplat's official recipe). Each file contains weights only (optimizer states stripped) and is 397 MB; SHA-256 checksums are in [`models/README.md`](models/README.md).
+The RealEstate10K checkpoints are trained at 256 × 256 for 150k steps with 4 GPUs × batch 1 (VolSplat's official recipe); the ScanNet checkpoint is the 6-view one fine-tuned on ScanNet for another 150k steps. Each file contains weights only (optimizer states stripped) and is 397 MB; SHA-256 checksums are in [`models/README.md`](models/README.md).
 
 | Input views | PSNR ↑ | SSIM ↑ | LPIPS ↓ | Checkpoint |
 | :--- | ---: | ---: | ---: | :--- |
 | 6  | 31.51 | 0.942 | 0.074 | [Hugging Face](https://huggingface.co/swang3081/LoCoSplat/resolve/main/locosplat_re10k_6v.ckpt) · [GitHub](https://github.com/swang3081/LoCoSplat/releases/download/v1.0.0/locosplat_re10k_6v.ckpt) |
 | 12 | 31.47 | 0.942 | 0.073 | [Hugging Face](https://huggingface.co/swang3081/LoCoSplat/resolve/main/locosplat_re10k_12v.ckpt) · [GitHub](https://github.com/swang3081/LoCoSplat/releases/download/v1.0.0/locosplat_re10k_12v.ckpt) |
 | 24 | 30.57 | 0.934 | 0.082 | [Hugging Face](https://huggingface.co/swang3081/LoCoSplat/resolve/main/locosplat_re10k_24v.ckpt) · [GitHub](https://github.com/swang3081/LoCoSplat/releases/download/v1.0.0/locosplat_re10k_24v.ckpt) |
+| 6 (ScanNet, fine-tuned) | 29.16 | 0.911 | 0.115 | [Hugging Face](https://huggingface.co/swang3081/LoCoSplat/resolve/main/locosplat_scannet_6v.ckpt) · [GitHub](https://github.com/swang3081/LoCoSplat/releases/download/v1.0.0/locosplat_scannet_6v.ckpt) |
 
-Metrics use the official evaluation indices. Save the checkpoints to `./models` with their original filenames (`locosplat_re10k_{6,12,24}v.ckpt`), or download all three with the Hugging Face CLI:
+Metrics use the official evaluation indices. Save the checkpoints to `./models` with their original filenames (`locosplat_re10k_{6,12,24}v.ckpt`, `locosplat_scannet_6v.ckpt`), or download all of them with the Hugging Face CLI:
 
 ```bash
 hf download swang3081/LoCoSplat --local-dir models
@@ -107,7 +108,7 @@ hf download swang3081/LoCoSplat --local-dir models
 
 The GitHub release assets are byte-identical to the Hugging Face files (same SHA-256).
 
-The 6-view checkpoint is also the model evaluated zero-shot on ACID and the initialisation of the ScanNet fine-tuning.
+The 6-view RealEstate10K checkpoint is also the model evaluated zero-shot on ACID and the initialisation of the ScanNet fine-tuning.
 
 ## Datasets
 
@@ -143,11 +144,13 @@ FAST=1 scripts/eval_re10k.sh 6 models/locosplat_re10k_6v.ckpt
 # zero-shot ACID (VolSplat protocol)
 scripts/eval_acid.sh models/locosplat_re10k_6v.ckpt
 
-# ScanNet (official 72-sequence index); replace with your fine-tuned checkpoint
-scripts/eval_scannet.sh /path/to/scannet.ckpt
+# ScanNet fine-tuned checkpoint (official 72-sequence index)
+scripts/eval_scannet.sh models/locosplat_scannet_6v.ckpt
 ```
 
 Extra hydra overrides pass through, e.g. `test.save_image=true test.save_gt_image=true` to dump renders, or `dataset.roots=[/data/re10k]`.
+
+Scores shift slightly with the evaluation environment (GPU, PyTorch / CUDA build): re-evaluated on a second machine, the 6-view checkpoint gives 31.49 instead of 31.51 PSNR on RealEstate10K and 33.18 instead of 33.16 on ACID, within the replicate noise of repeated training runs (see the paper's appendix).
 
 ### Inference Speed
 
